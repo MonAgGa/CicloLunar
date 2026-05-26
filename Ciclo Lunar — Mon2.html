@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<!-- saved from url=(0061)file:///Users/monserrataguilar/Downloads/cycle-tracker_4.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclo Lunar — Mon</title>
+<style>
+  :root {
+    --bg:#f5f0ea; --bg2:#ede6dc; --bg3:#e4d9cc; --border:#cfc3b0;
+    --text:#3a2e24; --muted:#8c7b6a; --accent:#b5603a; --accent3:#8a5c3c;
+    /* Phase colors — high contrast, very distinct */
+    --mens:#c0392b;     --mens-bg:#fde8e6;   /* deep red */
+    --foll:#2e7d52;     --foll-bg:#d6f0e0;   /* rich green */
+    --ovul:#d4840a;     --ovul-bg:#fef3d6;   /* amber/gold */
+    --lute:#5b3fa0;     --lute-bg:#ede0f7;   /* deep violet */
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);font-family:Georgia,'Times New Roman',serif;color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;}
+  header{padding:16px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);position:sticky;top:0;z-index:10;}
+  .logo-label{font-size:9px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
+  .logo-name{font-size:19px;color:var(--accent3);letter-spacing:1px;}
+  .nav{display:flex;gap:5px;flex-wrap:wrap;}
+  .nav button{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:4px 10px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:all .2s;}
+  .nav button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  main{padding:18px;display:flex;flex-direction:column;gap:14px;}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:15px 17px;}
+  .lbl{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+  .btn-primary{background:var(--accent);border:none;color:#fff;border-radius:12px;padding:13px;font-size:11px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;font-family:inherit;width:100%;box-shadow:0 4px 14px #b5603a44;}
+  .btn-secondary{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:12px;padding:11px;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;width:100%;transition:all .2s;}
+  .hidden{display:none!important;}
+  /* Hero */
+  .hero{border-radius:16px;padding:22px 18px;position:relative;overflow:hidden;border:1px solid var(--border);}
+  .hero-glow{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;filter:blur(35px);pointer-events:none;}
+  .day-num{font-size:54px;font-weight:300;color:var(--accent3);line-height:1;margin-bottom:6px;}
+  /* AI tip */
+  .tip-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:15px 17px;}
+  .tip-text{font-size:13px;line-height:1.7;color:var(--text);}
+  .tip-loading{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite;}
+  .dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+  @keyframes pulse{0%,80%,100%{opacity:.3;transform:scale(.8);}40%{opacity:1;transform:scale(1);}}
+  /* Calendar */
+  .cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .cal-nav{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:2px 8px;font-family:inherit;}
+  .cal-month-lbl{font-size:13px;color:var(--text);letter-spacing:1px;font-weight:400;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+  .cal-dow{font-size:9px;letter-spacing:1px;color:var(--muted);text-align:center;padding-bottom:6px;text-transform:uppercase;}
+  .cal-day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:default;transition:transform .1s;}
+  .cal-day.has-phase{cursor:pointer;border-radius:8px;}
+  .cal-day.has-phase:active{transform:scale(.93);}
+  .cal-day.other-month{color:var(--border);}
+  .cal-day.today-mark{font-weight:800;outline:2px solid var(--accent);outline-offset:1px;border-radius:8px;}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .cal-legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);}
+  .cal-legend-dot{width:10px;height:10px;border-radius:3px;}
+  /* Phase pill */
+  .phase-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:6px;}
+  /* Period days selector */
+  .days-selector{display:flex;gap:6px;flex-wrap:wrap;}
+  .day-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+  .day-btn.active{background:var(--mens);border-color:var(--mens);color:#fff;}
+  /* Flow btns */
+  .flow-btns{display:flex;gap:6px;}
+  .flow-btn{flex:1;padding:7px 2px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:all .15s;}
+  .flow-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .moods{display:flex;gap:7px;flex-wrap:wrap;}
+  .mood-btn{width:38px;height:38px;border-radius:50%;font-size:20px;background:transparent;border:1px solid var(--border);cursor:pointer;transition:transform .15s;}
+  .mood-btn.active{border-color:var(--accent);background:#ecddd0;transform:scale(1.2);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{padding:5px 12px;border-radius:20px;font-size:11px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;}
+  .tag.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-size:13px;resize:none;outline:none;min-height:80px;font-family:Georgia,serif;line-height:1.6;}
+  .history-item{display:flex;justify-content:space-between;align-items:center;}
+  .badge{font-size:9px;letter-spacing:2px;background:var(--accent);color:#fff;border-radius:20px;padding:3px 10px;text-transform:uppercase;}
+  .del-btn{background:transparent;border:none;color:var(--border);cursor:pointer;font-size:18px;padding:4px;}
+  .stats{display:flex;justify-content:space-around;}
+  .stat-val{font-size:28px;color:var(--accent);font-weight:300;text-align:center;}
+  .stat-label{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;text-align:center;}
+  .modal-overlay{position:fixed;inset:0;background:#3a2e2455;backdrop-filter:blur(6px);z-index:50;display:flex;align-items:flex-end;}
+  .modal{width:100%;max-width:430px;margin:0 auto;background:var(--bg);border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:22px 18px 40px;}
+  .modal-btns{display:flex;gap:10px;margin-top:4px;}
+  .modal-btns button{flex:1;border-radius:10px;padding:12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;}
+  input[type=date]{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 14px;font-size:14px;outline:none;margin-bottom:14px;font-family:inherit;}
+  /* detail panel */
+  .detail-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:15px 17px;margin-top:0;}
+  .detail-phase-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .detail-phase-color{width:14px;height:14px;border-radius:4px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo-label">ciclo lunar</div><div class="logo-name">Mon</div></div>
+  <nav class="nav">
+    <button class="active" onclick="showView(&#39;home&#39;)">Hoy</button>
+    <button onclick="showView(&#39;cal&#39;)">Calendario</button>
+    <button onclick="showView(&#39;log&#39;)">Diario</button>
+    <button onclick="showView(&#39;history&#39;)">Historial</button>
+  </nav>
+</header>
+
+<!-- HOME -->
+<main id="view-home">
+  <div class="hero" id="hero-card" style="background: linear-gradient(135deg, rgb(228, 217, 204), rgb(237, 230, 220)); border: 1px solid rgb(207, 195, 176);">
+    <div class="hero-glow" id="hero-glow" style="background: rgba(181, 96, 58, 0.067);"></div>
+    <div id="hero-content"><div style="text-align:center;padding:8px 0">
+      <div style="font-size:13px;color:var(--muted)">Sin ciclo registrado</div>
+      <button class="btn-primary" style="margin-top:12px;width:auto;padding:9px 22px" onclick="openModal()">Registrar inicio</button>
+    </div></div>
+  </div>
+  <!-- Tip bienestar -->
+  <div class="tip-card" id="tip-wellbeing">
+    <div class="lbl">✦ bienestar · estado de ánimo</div>
+    <div class="tip-text" id="tip-wellbeing-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir consejos personalizados.</span></div>
+  </div>
+  <!-- Tip ejercicio -->
+  <div class="tip-card" id="tip-exercise">
+    <div class="lbl">🏊 ejercicio recomendado</div>
+    <div class="tip-text" id="tip-exercise-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para ver recomendaciones de ejercicio.</span></div>
+  </div>
+  <div class="card" style="display: none; justify-content: space-between; align-items: center;" id="predict-card">
+    <div><div class="lbl" style="margin-bottom:4px">próximo período</div><div id="predict-date" style="font-size:13px"></div></div>
+    <div style="text-align:right"><div style="font-size:28px;color:var(--accent);font-weight:300" id="predict-days"></div><div class="lbl" style="margin-bottom:0">días</div></div>
+  </div>
+  <button class="btn-secondary hidden" id="new-cycle-btn" onclick="openModal()">+ Nuevo inicio de ciclo</button>
+</main>
+
+<!-- CALENDAR -->
+<main id="view-cal" class="hidden">
+  <div class="card">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="calPrev()">‹</button>
+      <div class="cal-month-lbl" id="cal-month-label"></div>
+      <button class="cal-nav" onclick="calNext()">›</button>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-dow">Do</div><div class="cal-dow">Lu</div><div class="cal-dow">Ma</div>
+      <div class="cal-dow">Mi</div><div class="cal-dow">Ju</div><div class="cal-dow">Vi</div><div class="cal-dow">Sá</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-legend">
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--mens)"></div>Menstruación</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--foll)"></div>Folicular</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--ovul)"></div>Ovulación</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--lute)"></div>Lútea</div>
+    </div>
+  </div>
+  <div class="detail-card hidden" id="cal-detail">
+    <div class="detail-phase-header">
+      <div class="detail-phase-color" id="detail-color"></div>
+      <div class="lbl" style="margin-bottom:0" id="detail-label"></div>
+    </div>
+    <div style="font-size:13px;line-height:1.7" id="detail-text"></div>
+  </div>
+</main>
+
+<!-- LOG -->
+<main id="view-log" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div class="lbl" style="margin-bottom:0">diario del cuerpo</div>
+    <input type="date" id="log-date" style="width:auto;margin-bottom:0;padding:6px 10px;font-size:11px">
+  </div>
+  <div class="card"><div class="lbl">flujo</div>
+    <div class="flow-btns">
+      <button class="flow-btn" data-flow="Nada">Nada</button>
+      <button class="flow-btn" data-flow="Leve">Leve</button>
+      <button class="flow-btn" data-flow="Moderado">Moderado</button>
+      <button class="flow-btn" data-flow="Abundante">Abundante</button>
+    </div>
+  </div>
+  <div class="card"><div class="lbl">estado de ánimo</div>
+    <div class="moods">
+      <button class="mood-btn" data-mood="😌">😌</button><button class="mood-btn" data-mood="😊">😊</button>
+      <button class="mood-btn" data-mood="😐">😐</button><button class="mood-btn" data-mood="😔">😔</button>
+      <button class="mood-btn" data-mood="😤">😤</button><button class="mood-btn" data-mood="🥰">🥰</button>
+      <button class="mood-btn" data-mood="😴">😴</button><button class="mood-btn" data-mood="⚡">⚡</button>
+    </div>
+  </div>
+  <div class="card"><div class="lbl">síntomas</div>
+    <div class="tags">
+      <button class="tag" data-sym="Cólicos">Cólicos</button><button class="tag" data-sym="Hinchazón">Hinchazón</button>
+      <button class="tag" data-sym="Sensibilidad">Sensibilidad</button><button class="tag" data-sym="Fatiga">Fatiga</button>
+      <button class="tag" data-sym="Humor bajo">Humor bajo</button><button class="tag" data-sym="Ansiedad">Ansiedad</button>
+      <button class="tag" data-sym="Acné">Acné</button><button class="tag" data-sym="Cefalea">Cefalea</button>
+      <button class="tag" data-sym="Libido alta">Libido alta</button><button class="tag" data-sym="Energía alta">Energía alta</button>
+    </div>
+  </div>
+  <div class="card"><div class="lbl">notas</div>
+    <textarea id="notes-input" placeholder="¿Cómo te sientes hoy?"></textarea>
+  </div>
+  <button class="btn-primary" onclick="saveLog()">Guardar registro</button>
+</main>
+
+<!-- HISTORY -->
+<main id="view-history" class="hidden">
+  <div class="lbl">historial de ciclos</div>
+  <div id="history-list"></div>
+  <div class="card hidden" id="stats-card">
+    <div class="lbl">estadísticas</div>
+    <div class="stats" id="stats-content"></div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <div class="lbl">💾 respaldo de datos</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Exporta tu información para guardarla o restaurarla en otro dispositivo.</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-primary" style="font-size:10px;padding:11px;box-shadow:none" onclick="exportData()">⬇ Exportar</button>
+      <label style="flex:1;cursor:pointer">
+        <div class="btn-secondary" style="font-size:10px;padding:11px;text-align:center">⬆ Importar</div>
+        <input type="file" accept=".json" id="import-input" style="display:none" onchange="importData(event)">
+      </label>
+    </div>
+    <div id="import-msg" style="font-size:11px;margin-top:8px;display:none"></div>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="lbl" id="modal-title">inicio de menstruación</div>
+    <input type="date" id="modal-date">
+    <!-- Period duration selector -->
+    <div id="modal-duration-section">
+      <div class="lbl" style="margin-bottom:8px">duración del período (días)</div>
+      <div class="days-selector" id="days-selector">
+        <button class="day-btn" data-d="2">2</button>
+        <button class="day-btn" data-d="3">3</button>
+        <button class="day-btn active" data-d="4">4</button>
+        <button class="day-btn" data-d="5">5</button>
+        <button class="day-btn" data-d="6">6</button>
+        <button class="day-btn" data-d="7">7</button>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" style="border-radius:10px" onclick="closeModal()">Cancelar</button>
+      <button id="modal-submit" class="btn-primary" style="border-radius:10px;box-shadow:none" onclick="addCycle()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const KEY="cycle_mon_v4";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{cycles:[],logs:{},periodDays:{}};}catch{return{cycles:[],logs:{},periodDays:{}};}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+let state=load();
+if(!state.periodDays) state.periodDays={};
+
+// Phase definitions — now uses actual periodDays for menstrual length
+const BASE_PHASES={
+  menstrual: {label:"Menstruación", hex:"#c0392b", bg:"#fde8e6"},
+  follicular:{label:"Folicular",    hex:"#2e7d52", bg:"#d6f0e0"},
+  ovulation: {label:"Ovulación",    hex:"#d4840a", bg:"#fef3d6"},
+  luteal:    {label:"Lútea",        hex:"#5b3fa0", bg:"#ede0f7"},
+};
+
+function getPhasesForCycle(mensDays){
+  const m=mensDays||4;
+  // Build day->phase map for a 28-day cycle
+  const map={};
+  for(let i=1;i<=m;i++) map[i]="menstrual";
+  for(let i=m+1;i<=12;i++) map[i]="follicular";
+  map[13]="ovulation"; map[14]="ovulation"; map[15]="ovulation"; map[16]="ovulation";
+  for(let i=17;i<=28;i++) map[i]="luteal";
+  return map;
+}
+
+function getPhaseForCycleDay(cycleDay, mensDays){
+  const map=getPhasesForCycle(mensDays);
+  const d=((cycleDay-1)%28)+1;
+  return map[d]||"luteal";
+}
+
+let calYear=new Date().getFullYear(), calMonth=new Date().getMonth();
+let editingCycle=null, selectedPeriodDays=4;
+
+function today(){return new Date().toISOString().split("T")[0];}
+function fmtDate(s){return new Date(s+"T00:00:00").toLocaleDateString("es-MX",{day:"2-digit",month:"short",year:"numeric"});}
+function cycleDay(start){
+  if(!start)return null;
+  const s=new Date(start),t=new Date();
+  t.setHours(0,0,0,0);s.setHours(0,0,0,0);
+  const d=Math.floor((t-s)/86400000)+1;
+  return(d<1||d>35)?null:d;
+}
+function lastCycle(){return[...state.cycles].sort((a,b)=>new Date(b)-new Date(a))[0]||null;}
+function getMensDays(cycleDate){return state.periodDays[cycleDate]||4;}
+
+function showView(v){
+  ["home","cal","log","history"].forEach((n,i)=>{
+    document.getElementById("view-"+n).classList.toggle("hidden",n!==v);
+    document.querySelectorAll(".nav button")[i].classList.toggle("active",n===v);
+  });
+  if(v==="home")renderHome();
+  if(v==="cal")renderCalendar();
+  if(v==="log")renderLog();
+  if(v==="history")renderHistory();
+}
+
+// ── HOME ──
+function renderHome(){
+  const lc=lastCycle();
+  const day=cycleDay(lc);
+  const mensDays=getMensDays(lc);
+  const phaseKey=day?getPhaseForCycleDay(day,mensDays):null;
+  const phase=phaseKey?BASE_PHASES[phaseKey]:null;
+
+  const hero=document.getElementById("hero-card");
+  const glow=document.getElementById("hero-glow");
+  const content=document.getElementById("hero-content");
+
+  if(day&&phase){
+    hero.style.background=`linear-gradient(135deg,${phase.bg},#ede6dc)`;
+    hero.style.border=`1px solid ${phase.hex}55`;
+    glow.style.background=phase.hex+"33";
+    content.innerHTML=`
+      <div class="lbl" style="margin-bottom:6px">día del ciclo</div>
+      <div class="day-num">${day}</div>
+      <span class="phase-pill" style="background:${phase.bg};color:${phase.hex};border:1.5px solid ${phase.hex}44">${phase.label}</span>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">Inicio: ${fmtDate(lc)} · Período: ${mensDays} días</div>`;
+    document.getElementById("new-cycle-btn").classList.remove("hidden");
+  } else {
+    hero.style.background="linear-gradient(135deg,#e4d9cc,#ede6dc)";
+    hero.style.border="1px solid #cfc3b0";
+    glow.style.background="#b5603a11";
+    content.innerHTML=`<div style="text-align:center;padding:8px 0">
+      <div style="font-size:13px;color:var(--muted)">Sin ciclo registrado</div>
+      <button class="btn-primary" style="margin-top:12px;width:auto;padding:9px 22px" onclick="openModal()">Registrar inicio</button>
+    </div>`;
+    document.getElementById("new-cycle-btn").classList.add("hidden");
+  }
+
+  // Predict
+  const pc=document.getElementById("predict-card");
+  if(lc){
+    const nd=new Date(new Date(lc).getTime()+28*86400000).toISOString().split("T")[0];
+    document.getElementById("predict-date").textContent=fmtDate(nd);
+    document.getElementById("predict-days").textContent=Math.max(0,Math.ceil((new Date(nd)-new Date())/86400000));
+    pc.style.display="flex";
+  } else { pc.style.display="none"; }
+
+  loadTips(day, phaseKey, phase, mensDays);
+}
+
+const TIPS_WELL={
+  menstrual:["El estrogeno y la progesterona estan en su punto mas bajo — es normal sentir cansancio profundo y querer aislarte. Tu sistema nervioso esta en modo introspectivo; respeta esa senal. Hoy prioriza calor, descanso y comidas reconfortantes.","Tu cuerpo esta trabajando intensamente en renovarse. La fatiga que sientes no es debilidad — es tu energia siendo redirigida hacia adentro. Date permiso de hacer menos y ser mas.","Los calambres y la sensibilidad emocional son maximos estos primeros dias. El magnesio y el calor local alivian el malestar fisico. Es un buen dia para no tomar decisiones importantes.","Hidrátate bien y come hierro (lentejas, espinacas, carne). Si el humor esta bajo, es completamente hormonal y pasara. Una meditacion corta puede ayudarte a centrarte.","Estaas llegando al final de la fase mas intensa. La energia empieza a estabilizarse levemente. Puedes incorporar una caminata suave si el cuerpo lo pide, pero sin forzar."],
+  follicular:["El estrogeno empieza a subir y con el tu claridad mental y ganas de conectar. Es el mejor momento para planear, crear y tener conversaciones importantes. Tu cerebro esta literalmente mas agil.","Tu energia sube de forma progresiva — retoma proyectos pausados. La motivacion natural que sientes es hormonal; usala para arrancar cosas nuevas.","Estas en tu fase mas creativa y comunicativa. Las ideas fluyen con mas facilidad y tienes mas tolerancia al estres. Ideal para reuniones o presentaciones.","El estrogeno sigue subiendo y tu autoconfianza tambien. Buen momento para atreverte con algo que normalmente pospondrias.","Te acercas a la ovulacion y tu energia esta casi en su pico. La sociabilidad es alta y el humor suele ser estable y positivo.","Tu cuerpo se prepara para ovular — notas mas energia, mejor humor y mas interes en conectar. Es un momento de apertura natural.","Ultimo dia antes de la ovulacion — energia, confianza y carisma al maximo. El mejor momento para presentaciones o negociaciones importantes."],
+  ovulation:["Pico maximo de estrogeno y LH — te sientes magnetica, comunicativa y con mucha energia. Tu voz es literalmente mas atractiva esta semana. Usala para lo que necesite impacto.","Tu libido y confianza estan en su punto mas alto. Buen dia para tomar decisiones importantes o tener conversaciones que requieran persuasion.","La ovulacion esta en su punto maximo — hormonalmente eres imparable hoy. El cuerpo esta disenado para que te sientas bien; disfrutalo conscientemente.","La energia empieza a bajar levemente tras el pico ovulatorio. Aun tienes mucha vitalidad, pero es buen momento para completar proyectos en vez de iniciar nuevos."],
+  luteal:["La progesterona sube y puede aparecer una ligera niebla mental. Tu intuicion esta muy afinada — es buena fase para editar, revisar y perfeccionar en vez de crear desde cero.","El estrogeno baja y la progesterona domina — es normal sentir mas necesidad de orden. Organizar tu espacio o agenda puede darte alivio real hoy.","Tu sensibilidad emocional aumenta — las cosas pueden sentirse mas intensas. No es exageracion, es hormonal. Comunica lo que necesitas antes de que se acumule.","La progesterona alta puede causar hinchazon. Reducir sal, azucar y cafeina ayuda. Tu cuerpo pide comidas calidas y nutritivas.","Si sientes irritabilidad o tristeza sin razon aparente, recuerda que es el ciclo, no la realidad. El ejercicio moderado ayuda mucho con el estado de animo.","El sindrome premenstrual puede aparecer — sensibilidad, cambios de humor, cansancio. El magnesio puede marcar diferencia. Se amable contigo misma.","Tu cuerpo empieza a prepararse para menstruar. La energia baja naturalmente — es biologico, no pereza. Termina pendientes y empieza a soltar el ritmo.","Reduce compromisos sociales si puedes y prioriza el sueno — dormir bien estos dias mejora mucho los sintomas premenstruales.","El humor puede estar en su punto mas bajo. Date permiso de sentirte asi sin juzgarte — pronto empieza la renovacion.","Quizas sientes impaciencia o irritabilidad — todo es la bajada hormonal final. Descansa, hidratate y confia en el proceso.","Fase premenstrual final. Un bano caliente, meditacion o tiempo a solas puede hacer mucho. Tu cuerpo sabe lo que necesita.","Tu cuerpo ha completado un ciclo completo — honoralo. El descanso de estos dias es la base de tu energia del proximo mes."]
+};
+const TIPS_EX={
+  menstrual:["Hoy no es dia de exigirte — yoga restaurativo o estiramientos suaves son perfectos. Si nadar se siente bien, 20 minutos a ritmo muy lento puede aliviar colicos. Evita el cardio intenso y la fuerza pesada.","El movimiento suave libera endorfinas que reducen el dolor menstrual. Una caminata de 15-20 minutos o posturas de yoga (nina, paloma, piernas en la pared) son ideales. Nada que suba mucho la temperatura.","Tu cuerpo esta perdiendo hierro y energia — no es momento de entrenar fuerte. 20 minutos de natacion muy suave o una sesion corta de meditacion con respiracion diafragmatica es suficiente.","El descanso activo es la clave — estiramientos de cadera y zona lumbar, respiracion consciente o una caminata tranquila. Si el flujo es abundante, prioriza el reposo sin culpa.","Ya puedes moverte un poco mas — una caminata de 30 minutos o natacion suave esta bien si la energia lo permite. Sigue evitando alta intensidad hasta que el periodo termine."],
+  follicular:["Tu energia sube — buen momento para volver a la rutina de fuerza en casa o nadar a ritmo moderado. El cuerpo responde muy bien y la recuperacion es mas rapida en esta fase.","Puedes empezar a aumentar la intensidad. Una sesion de fuerza de 30-40 minutos o natacion a ritmo medio te va a dejar muy bien. Es la fase de mayor rendimiento y motivacion.","Excelente momento para ejercicio de mayor intensidad — circuitos de fuerza, natacion a buen ritmo o cardio moderado. Tu cuerpo esta en modo construccion y aprovecha muy bien el esfuerzo.","Energia alta y recuperacion rapida — aprovecha para tu entrenamiento mas completo. Fuerza + cardio combinados funcionan muy bien ahora.","Puedes entrenar fuerte sin miedo — el estrogeno protege los musculos y mejora el rendimiento. Natacion, fuerza o lo que mas disfrutes a buena intensidad.","Ultimo dia de alta energia — usalo para un entrenamiento que disfrutes. Es el mejor momento para probar algo nuevo o superar una marca personal.","Tu pico de rendimiento fisico esta aqui. Puedes nadar fuerte, levantar mas peso o hacer cardio intenso — tu cuerpo esta en su mejor momento."],
+  ovulation:["Energia maxima — tu entrenamiento mas intenso del ciclo. Natacion a buen ritmo, circuitos de fuerza o cualquier ejercicio que disfrutes. Tu cuerpo esta en su pico.","Sigue aprovechando la energia alta. Ten cuidado con lesiones — el estrogeno alto afloja los ligamentos levemente, asi que calienta bien antes de entrenar fuerte.","Pico de fuerza y energia — ideal para natacion intensa o entrenamiento de fuerza completo. Buen dia para ejercicio social o clases grupales.","La energia empieza a bajar levemente — mantén el movimiento pero sin forzar al maximo. Natacion a ritmo moderado o fuerza media es perfecta para hoy."],
+  luteal:["Ejercicio moderado es ideal — natacion suave o caminata rapida. Suficiente para sentirte bien sin agotarte. Escucha si el cuerpo pide menos intensidad.","Una sesion de fuerza media o 30 minutos de natacion a ritmo comodo esta bien. El ejercicio en esta fase ayuda mucho con el sindrome premenstrual.","El movimiento regular reduce la inflamacion y mejora el humor. Yoga, natacion suave o caminata son excelentes. Evita entrenar hasta el agotamiento.","El ejercicio aerobico suave (natacion, caminata) ayuda a reducir la retencion de liquidos. Evita ejercicio muy intenso que aumente el cortisol.","Si el cansancio es alto, 20-25 minutos es mejor que nada. Yoga o natacion muy suave pueden aliviar la tension premenstrual perfectamente.","No te exijas igual que en la fase folicular. Movimiento suave y consciente: estiramientos, yoga restaurativo o caminata tranquila.","Reduce la intensidad. Meditacion + estiramientos suaves o una caminata corta es suficiente y muy beneficioso para tu cuerpo ahora.","Una sesion suave de yoga o 20 minutos de natacion muy tranquila es lo ideal. Nada de alta intensidad ni nada que te deje exhausta.","Conserva energia. Una caminata al aire libre o meditacion activa es perfecta. El descanso ahora se traduce en menos sintomas despues.","Movimiento muy suave — estiramientos de cadera, respiracion y quizas una caminata corta. Tu cuerpo esta en transicion y te agradecera la gentileza.","Yoga restaurativo o meditacion guiada es lo mas adecuado hoy. Si decides nadar, muy suave y corto. El descanso es ejercicio en esta etapa.","El ciclo termina — honra a tu cuerpo con gentileza. Estiramientos suaves y respiracion consciente. Manana empieza la renovacion."]
+};
+
+function getTip(bank,phaseKey,day,mensDays){
+  let idx=0;
+  if(phaseKey==="menstrual") idx=Math.min(day-1, bank.menstrual.length-1);
+  else if(phaseKey==="follicular") idx=Math.min(Math.max(day-mensDays-1,0), bank.follicular.length-1);
+  else if(phaseKey==="ovulation") idx=Math.min(Math.max(day-13,0), bank.ovulation.length-1);
+  else idx=Math.min(Math.max(day-17,0), bank.luteal.length-1);
+  return (bank[phaseKey]||bank.luteal)[idx];
+}
+
+function loadTips(day,phaseKey,phase,mensDays){
+  const wellEl=document.getElementById("tip-wellbeing-text");
+  const exEl=document.getElementById("tip-exercise-text");
+  if(!day||!phase){
+    wellEl.innerHTML=`<span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir consejos personalizados.</span>`;
+    exEl.innerHTML=`<span style="color:var(--muted);font-size:13px">Registra tu ciclo para ver recomendaciones de ejercicio.</span>`;
+    return;
+  }
+  wellEl.innerHTML=`<span style="font-size:13px;line-height:1.75;color:var(--text)">${getTip(TIPS_WELL,phaseKey,day,mensDays)}</span>`;
+  exEl.innerHTML  =`<span style="font-size:13px;line-height:1.75;color:var(--text)">${getTip(TIPS_EX,  phaseKey,day,mensDays)}</span>`;
+}
+
+// ── CALENDAR ──
+const MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+function renderCalendar(){
+  document.getElementById("cal-month-label").textContent=`${MONTHS[calMonth]} ${calYear}`;
+  const lc=lastCycle();
+  const mensDays=getMensDays(lc);
+  const grid=document.getElementById("cal-grid");
+  grid.innerHTML="";
+  const todayStr=today();
+  const firstDow=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+
+  for(let i=0;i<firstDow;i++){
+    const b=document.createElement("div");b.className="cal-day other-month";grid.appendChild(b);
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const el=document.createElement("div");
+    const isToday=ds===todayStr;
+    el.className="cal-day"+(isToday?" today-mark":"");
+    el.textContent=d;
+
+    if(lc){
+      const cycD=Math.floor((new Date(ds)-new Date(lc))/86400000)+1;
+      if(cycD>=1){
+        const pk=getPhaseForCycleDay(cycD,mensDays);
+        const p=BASE_PHASES[pk];
+        el.style.background=p.bg;
+        el.style.color=p.hex;
+        el.style.fontWeight="600";
+        el.classList.add("has-phase");
+        el.onclick=()=>showCalDetail(pk, p, cycD, ds);
+      }
+    }
+    grid.appendChild(el);
+  }
+}
+
+const PHASE_DESC={
+  menstrual:"Tu cuerpo elimina el endometrio y los niveles de estrógeno y progesterona están en su punto más bajo. Es normal sentir cansancio, sensibilidad emocional e introspección. Honrar ese descanso no es pereza — es inteligencia corporal.",
+  follicular:"El estrógeno comienza a subir y con él la energía, claridad mental y sociabilidad. Es la fase más propicia para arrancar proyectos, tener conversaciones difíciles y explorar cosas nuevas. Tu cerebro está especialmente ágil.",
+  ovulation:"Pico de estrógeno y LH — te sientes con energía alta, comunicativa y magnética. Tu confianza y libido están en su máximo. Aprovecha para situaciones que requieran presencia, persuasión o visibilidad.",
+  luteal:"La progesterona sube y puede aparecer mayor sensibilidad, necesidad de orden y cierta fatiga. Tu intuición está muy afinada. Escucha lo que tu cuerpo pide — puede ser calma, movimiento suave o tiempo a solas.",
+};
+
+function showCalDetail(pk, p, cycD, ds){
+  const panel=document.getElementById("cal-detail");
+  document.getElementById("detail-color").style.background=p.hex;
+  document.getElementById("detail-label").textContent=`${fmtDate(ds)} · Día ${cycD} · ${p.label}`;
+  document.getElementById("detail-text").textContent=PHASE_DESC[pk]||"";
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();}
+
+// ── LOG ──
+function renderLog(){
+  const d=document.getElementById("log-date").value||today();
+  document.getElementById("log-date").value=d;
+  const log=state.logs[d]||{flow:"",mood:"",symptoms:[],notes:""};
+  document.querySelectorAll(".flow-btn").forEach(b=>b.classList.toggle("active",b.dataset.flow===log.flow));
+  document.querySelectorAll(".mood-btn").forEach(b=>b.classList.toggle("active",b.dataset.mood===log.mood));
+  document.querySelectorAll(".tag").forEach(b=>b.classList.toggle("active",(log.symptoms||[]).includes(b.dataset.sym)));
+  document.getElementById("notes-input").value=log.notes||"";
+}
+document.getElementById("log-date").addEventListener("change",renderLog);
+document.querySelectorAll(".flow-btn").forEach(b=>b.addEventListener("click",()=>{
+  const d=document.getElementById("log-date").value||today();
+  if(!state.logs[d])state.logs[d]={flow:"",mood:"",symptoms:[],notes:""};
+  state.logs[d].flow=state.logs[d].flow===b.dataset.flow?"":b.dataset.flow;
+  save();renderLog();
+}));
+document.querySelectorAll(".mood-btn").forEach(b=>b.addEventListener("click",()=>{
+  const d=document.getElementById("log-date").value||today();
+  if(!state.logs[d])state.logs[d]={flow:"",mood:"",symptoms:[],notes:""};
+  state.logs[d].mood=state.logs[d].mood===b.dataset.mood?"":b.dataset.mood;
+  save();renderLog();
+}));
+document.querySelectorAll(".tag").forEach(b=>b.addEventListener("click",()=>{
+  const d=document.getElementById("log-date").value||today();
+  if(!state.logs[d])state.logs[d]={flow:"",mood:"",symptoms:[],notes:""};
+  const s=state.logs[d].symptoms||[];
+  state.logs[d].symptoms=s.includes(b.dataset.sym)?s.filter(x=>x!==b.dataset.sym):[...s,b.dataset.sym];
+  save();renderLog();
+}));
+function saveLog(){
+  const d=document.getElementById("log-date").value||today();
+  if(!state.logs[d])state.logs[d]={flow:"",mood:"",symptoms:[],notes:""};
+  state.logs[d].notes=document.getElementById("notes-input").value;
+  save();
+  const btn=document.querySelector("#view-log .btn-primary");
+  btn.textContent="✓ Guardado";setTimeout(()=>btn.textContent="Guardar registro",1500);
+}
+
+// ── HISTORY ──
+function renderHistory(){
+  const list=document.getElementById("history-list");
+  const cycles=[...state.cycles].sort((a,b)=>new Date(b)-new Date(a));
+  list.innerHTML="";
+  if(!cycles.length){
+    list.innerHTML=`<div style="text-align:center;padding:36px 0;color:var(--muted);font-size:13px">Sin ciclos registrados aún</div>`;
+    document.getElementById("stats-card").classList.add("hidden");return;
+  }
+  cycles.forEach((c,i)=>{
+    const next=cycles[i-1];
+    const len=next?Math.round((new Date(next)-new Date(c))/86400000):null;
+    const md=getMensDays(c);
+    const div=document.createElement("div");
+    div.className="card history-item";div.style.marginBottom="10px";
+    div.innerHTML=`<div>
+      <div style="font-size:13px">${fmtDate(c)}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">Período: ${md} días${len?" · Ciclo: "+len+" días":""}</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      ${i===0?`<span class="badge">Actual</span>`:""}
+      <button class="del-btn" title="Editar" onclick="openEditModal('${c}')" style="font-size:15px;opacity:.65">✎</button>
+      <button class="del-btn" onclick="delCycle('${c}')">×</button>
+    </div>`;
+    list.appendChild(div);
+  });
+  if(cycles.length>1){
+    const lens=[];
+    for(let i=0;i<cycles.length-1;i++)lens.push(Math.round((new Date(cycles[i])-new Date(cycles[i+1]))/86400000));
+    const avg=Math.round(lens.reduce((a,b)=>a+b,0)/lens.length);
+    document.getElementById("stats-content").innerHTML=[["Promedio",avg],["Mínimo",Math.min(...lens)],["Máximo",Math.max(...lens)]]
+      .map(([l,v])=>`<div><div class="stat-val">${v}</div><div class="stat-label">${l}</div></div>`).join("");
+    document.getElementById("stats-card").classList.remove("hidden");
+  }
+}
+function delCycle(c){
+  if(confirm(`¿Eliminar ciclo del ${fmtDate(c)}?`)){
+    state.cycles=state.cycles.filter(x=>x!==c);
+    delete state.periodDays[c];
+    save();renderHistory();
+  }
+}
+
+// ── MODAL ──
+// Days selector
+document.querySelectorAll(".day-btn").forEach(b=>b.addEventListener("click",()=>{
+  selectedPeriodDays=parseInt(b.dataset.d);
+  document.querySelectorAll(".day-btn").forEach(x=>x.classList.toggle("active",x===b));
+}));
+
+function openModal(){
+  editingCycle=null;
+  document.getElementById("modal-date").value=today();
+  document.getElementById("modal-title").textContent="inicio de menstruación";
+  document.getElementById("modal-submit").textContent="Registrar";
+  document.getElementById("modal-duration-section").style.display="block";
+  selectedPeriodDays=4;
+  document.querySelectorAll(".day-btn").forEach(b=>b.classList.toggle("active",b.dataset.d==="4"));
+  document.getElementById("modal").classList.remove("hidden");
+}
+function openEditModal(c){
+  editingCycle=c;
+  document.getElementById("modal-date").value=c;
+  document.getElementById("modal-title").textContent="editar fecha de inicio";
+  document.getElementById("modal-submit").textContent="Guardar cambio";
+  document.getElementById("modal-duration-section").style.display="block";
+  selectedPeriodDays=getMensDays(c);
+  document.querySelectorAll(".day-btn").forEach(b=>b.classList.toggle("active",parseInt(b.dataset.d)===selectedPeriodDays));
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById("modal"))
+    document.getElementById("modal").classList.add("hidden");
+}
+function addCycle(){
+  const d=document.getElementById("modal-date").value;
+  if(!d)return;
+  if(editingCycle){
+    state.cycles=state.cycles.filter(x=>x!==editingCycle);
+    delete state.periodDays[editingCycle];
+    editingCycle=null;
+  }
+  state.cycles=[...new Set([...state.cycles,d])].sort();
+  state.periodDays[d]=selectedPeriodDays;
+  save();
+  document.getElementById("modal").classList.add("hidden");
+  renderHome();renderHistory();
+}
+
+// ── BACKUP ──
+function exportData(){
+  const json=JSON.stringify(state,null,2);
+  const blob=new Blob([json],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  const d=today().replace(/-/g,"");
+  a.href=url; a.download=`ciclo_mon_${d}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+function importData(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const imported=JSON.parse(ev.target.result);
+      if(!imported.cycles||!imported.logs) throw new Error("formato incorrecto");
+      state={...imported};
+      if(!state.periodDays) state.periodDays={};
+      save();
+      const msg=document.getElementById("import-msg");
+      msg.style.display="block";
+      msg.style.color="var(--foll)";
+      msg.textContent=`✓ Importado correctamente — ${state.cycles.length} ciclo(s) restaurado(s).`;
+      renderHistory();
+    } catch(err){
+      const msg=document.getElementById("import-msg");
+      msg.style.display="block";
+      msg.style.color="var(--mens)";
+      msg.textContent="⚠ Archivo inválido. Usa un archivo exportado desde esta app.";
+    }
+  };
+  reader.readAsText(file);
+  e.target.value="";
+}
+
+// Init
+document.getElementById("log-date").value=today();
+renderHome();
+</script>
+
+
+</body></html>
