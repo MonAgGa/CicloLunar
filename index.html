@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from url=(0061)file:///Users/monserrataguilar/Downloads/cycle-tracker_4.html -->
+<!-- saved from url=(0061)file:///Users/monserrataguilar/Downloads/cycle-tracker_6.html -->
 <html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -110,12 +110,22 @@
   <!-- Tip bienestar -->
   <div class="tip-card" id="tip-wellbeing">
     <div class="lbl">✦ bienestar · estado de ánimo</div>
-    <div class="tip-text" id="tip-wellbeing-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir consejos personalizados.</span></div>
+    <div class="tip-text" id="tip-wellbeing-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir información personalizada.</span></div>
   </div>
   <!-- Tip ejercicio -->
   <div class="tip-card" id="tip-exercise">
     <div class="lbl">🏊 ejercicio recomendado</div>
-    <div class="tip-text" id="tip-exercise-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para ver recomendaciones de ejercicio.</span></div>
+    <div class="tip-text" id="tip-exercise-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir información personalizada.</span></div>
+  </div>
+  <!-- Fertilidad -->
+  <div class="tip-card" id="tip-fertility">
+    <div class="lbl">🌱 ventana fértil</div>
+    <div class="tip-text" id="tip-fertility-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir información personalizada.</span></div>
+  </div>
+  <!-- Tip sexualidad -->
+  <div class="tip-card" id="tip-sex">
+    <div class="lbl">♡ sexualidad · intimidad</div>
+    <div class="tip-text" id="tip-sex-text"><span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir información personalizada.</span></div>
   </div>
   <div class="card" style="display: none; justify-content: space-between; align-items: center;" id="predict-card">
     <div><div class="lbl" style="margin-bottom:4px">próximo período</div><div id="predict-date" style="font-size:13px"></div></div>
@@ -142,6 +152,7 @@
       <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--foll)"></div>Folicular</div>
       <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--ovul)"></div>Ovulación</div>
       <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--lute)"></div>Lútea</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#d4840a;border-radius:50%;width:6px;height:6px"></div>Días fértiles</div>
     </div>
   </div>
   <div class="detail-card hidden" id="cal-detail">
@@ -182,6 +193,14 @@
       <button class="tag" data-sym="Humor bajo">Humor bajo</button><button class="tag" data-sym="Ansiedad">Ansiedad</button>
       <button class="tag" data-sym="Acné">Acné</button><button class="tag" data-sym="Cefalea">Cefalea</button>
       <button class="tag" data-sym="Libido alta">Libido alta</button><button class="tag" data-sym="Energía alta">Energía alta</button>
+    </div>
+  </div>
+  <div class="card"><div class="lbl">actividad sexual</div>
+    <div class="flow-btns">
+      <button class="flow-btn" data-sex="Ninguna">Ninguna</button>
+      <button class="flow-btn" data-sex="Protegida">Protegida</button>
+      <button class="flow-btn" data-sex="Sin protección">Sin protección</button>
+      <button class="flow-btn" data-sex="Solo">Solo</button>
     </div>
   </div>
   <div class="card"><div class="lbl">notas</div>
@@ -353,6 +372,13 @@ const TIPS_EX={
   luteal:["Ejercicio moderado es ideal — natacion suave o caminata rapida. Suficiente para sentirte bien sin agotarte. Escucha si el cuerpo pide menos intensidad.","Una sesion de fuerza media o 30 minutos de natacion a ritmo comodo esta bien. El ejercicio en esta fase ayuda mucho con el sindrome premenstrual.","El movimiento regular reduce la inflamacion y mejora el humor. Yoga, natacion suave o caminata son excelentes. Evita entrenar hasta el agotamiento.","El ejercicio aerobico suave (natacion, caminata) ayuda a reducir la retencion de liquidos. Evita ejercicio muy intenso que aumente el cortisol.","Si el cansancio es alto, 20-25 minutos es mejor que nada. Yoga o natacion muy suave pueden aliviar la tension premenstrual perfectamente.","No te exijas igual que en la fase folicular. Movimiento suave y consciente: estiramientos, yoga restaurativo o caminata tranquila.","Reduce la intensidad. Meditacion + estiramientos suaves o una caminata corta es suficiente y muy beneficioso para tu cuerpo ahora.","Una sesion suave de yoga o 20 minutos de natacion muy tranquila es lo ideal. Nada de alta intensidad ni nada que te deje exhausta.","Conserva energia. Una caminata al aire libre o meditacion activa es perfecta. El descanso ahora se traduce en menos sintomas despues.","Movimiento muy suave — estiramientos de cadera, respiracion y quizas una caminata corta. Tu cuerpo esta en transicion y te agradecera la gentileza.","Yoga restaurativo o meditacion guiada es lo mas adecuado hoy. Si decides nadar, muy suave y corto. El descanso es ejercicio en esta etapa.","El ciclo termina — honra a tu cuerpo con gentileza. Estiramientos suaves y respiracion consciente. Manana empieza la renovacion."]
 };
 
+const TIPS_SEX={
+  menstrual:["La sensibilidad en zona pelvica esta alta — los orgasmos pueden aliviar colicos al liberar endorfinas y relajar el utero. Si tienes ganas, escucha al cuerpo. Una toalla oscura debajo soluciona la logistica.","La libido suele estar mas baja por las hormonas en su punto minimo, pero algunas mujeres reportan mayor sensibilidad y excitacion durante el periodo. No hay nada raro en sentir o no sentir deseo ahora.","Si la intimidad fisica no te apetece hoy, otras formas de cercania funcionan igual de bien — masajes, abrazos largos, dormir piel con piel. La conexion no siempre es genital.","Importante: durante el periodo el riesgo de embarazo es muy bajo pero NO cero, especialmente si tu ciclo es corto. Las infecciones son mas faciles de transmitir cuando hay sangrado, asi que la proteccion sigue siendo importante.","Hacia el final del periodo la sensibilidad fisica regresa a la normalidad. Si has tenido cefaleas o dolor pelvico, ya deberian estar disminuyendo. El deseo puede empezar a despertar."],
+  follicular:["El estrogeno sube y con el la lubricacion natural, la sensibilidad y el deseo. Tu cuerpo se prepara para la ovulacion. Es buen momento para reconectar fisicamente con tu pareja despues del periodo.","La piel esta mas luminosa, el cabello mas suave, y te sientes mas atractiva — todo es real y hormonal. Aprovecha esa confianza corporal. Tu deseo va subiendo gradualmente.","La testosterona empieza a subir junto con el estrogeno — esto aumenta el deseo sexual de forma natural. Es buen momento para experimentar, hablar fantasias o probar algo nuevo con tu pareja.","Tu capacidad de excitarte y llegar al orgasmo es notablemente mejor en esta fase. El cuerpo responde mas rapido al estimulo. Si la intimidad ha estado pausada, este es el momento perfecto para retomarla.","Te acercas a la ovulacion — el deseo, lubricacion y sensibilidad estan casi en su maximo. Hormonalmente eres mas receptiva. Buen momento para conversaciones intimas profundas.","La feromona attractina y la copulina aumentan estos dias — literalmente eres mas atractiva para tu pareja. La quimica fisica esta en su mejor momento.","Pico inminente. Tu cuerpo manda senales de receptividad: pupilas mas dilatadas, voz mas suave, piel mas calida. Disfruta ese magnetismo natural."],
+  ovulation:["Pico maximo de deseo, lubricacion y sensibilidad — biologicamente tu cuerpo esta diseñado para querer sexo ahora. Los orgasmos son mas intensos y multiples por el flujo sanguineo elevado a la pelvis.","Si buscas embarazo, estos son LOS dias. Si no buscas embarazo, EXTREMA la proteccion — el riesgo es maximo. Los espermatozoides pueden sobrevivir hasta 5 dias en tu cuerpo, asi que ya estabas en ventana fertil dias antes.","La conexion emocional + fisica esta en su mejor momento. La oxitocina post-orgasmo refuerza el vinculo de pareja de forma especialmente intensa estos dias. Cuida ese momento.","Tras ovular, la energia sexual se mantiene alta uno o dos dias mas. La lubricacion empieza a cambiar de calidad (mas espesa). Aun estas en ventana fertil hasta 24-48h despues."],
+  luteal:["La progesterona sube y el deseo puede bajar levemente — es normal y biologico. Si tu pareja esperaba la energia de la fase anterior, comunica que ahora pides cercania mas lenta y emocional.","La sensibilidad fisica cambia — algunas zonas pueden sentirse mas hinchadas (senos sobre todo). Tu cuerpo pide caricias mas suaves. Habla esto con tu pareja sin pena.","En la fase lutea media, algunas mujeres tienen un segundo pico de deseo (no tan alto como en ovulacion). Disfrutalo si llega — el cuerpo a veces sorprende.","La intimidad emocional gana peso sobre lo puramente fisico ahora. Hablar, mirarse, reir juntos cuenta tanto como el sexo. La oxitocina viene de muchos lugares.","El sindrome premenstrual puede afectar la libido y el humor. Si estas irritable, no fuerces intimidad por compromiso — la conexion sera mucho mejor cuando realmente la sientas.","La sensibilidad emocional alta puede hacer que el sexo se sienta mas intenso emocionalmente — para bien o para mal. Si lloras durante o despues, es la oxitocina + progesterona, no es problema serio.","El deseo puede estar muy variable estos dias — un dia mucho, otro dia nada. Todo es normal. Tu cuerpo esta navegando muchos cambios hormonales a la vez.","Los calambres premenstruales pueden empezar a aparecer. Los orgasmos siguen siendo utiles para aliviarlos. Pero si el cuerpo pide solo descansar, ese es el mensaje real.","La piel puede estar mas sensible y aparecer acne — no significa que seas menos deseable. Tu pareja te ve atractiva en todas tus fases, comunica cuando necesites tranquilidad sobre esto.","Te acercas al periodo. El deseo puede subir un poco justo antes (un pico premenstrual conocido) o caer en picada. Ambos son normales — escucha qué pide tu cuerpo realmente.","Premenstrual avanzada — la cercania emocional, los abrazos largos y dormir juntos cuentan como intimidad valida. No todo tiene que terminar en sexo para ser conexion.","En cualquier momento empieza tu menstruacion. Permite que tu pareja sepa donde estas en el ciclo — la comunicacion sobre tu fase es uno de los mejores actos de intimidad."]
+};
+
 function getTip(bank,phaseKey,day,mensDays){
   let idx=0;
   if(phaseKey==="menstrual") idx=Math.min(day-1, bank.menstrual.length-1);
@@ -362,16 +388,41 @@ function getTip(bank,phaseKey,day,mensDays){
   return (bank[phaseKey]||bank.luteal)[idx];
 }
 
+// Calculate fertility info for a given cycle day (28-day standard)
+function getFertilityInfo(day){
+  // Ovulation typically day 14; fertile window: day 9-15 (sperm survives up to 5d, egg ~24h)
+  if(day>=13 && day<=15) return {level:"alta",color:"#d4840a",icon:"🌱",text:"Probabilidad ALTA de embarazo. Si no buscas embarazo, usa metodo de barrera. Si lo buscas, estos son los dias optimos."};
+  if(day===12 || day===16) return {level:"media-alta",color:"#c9895a",icon:"🌿",text:"Probabilidad MEDIA-ALTA. Aun dentro de la ventana fertil. Los espermatozoides pueden vivir hasta 5 dias, asi que precaucion."};
+  if(day>=9 && day<=11)  return {level:"media",color:"#d4a065",icon:"🌾",text:"Probabilidad MEDIA. Inicio de la ventana fertil — los espermatozoides pueden sobrevivir hasta el dia de ovulacion."};
+  if(day===17 || day===18) return {level:"baja",color:"#7a9e7e",icon:"🍃",text:"Probabilidad BAJA pero no cero. La ovulacion puede variar 1-2 dias. Mantente precavida si no buscas embarazo."};
+  if(day<=8) return {level:"baja",color:"#7a9e7e",icon:"🍃",text:"Probabilidad BAJA de embarazo. Lejos de la ventana fertil, pero ciclos cortos pueden adelantar ovulacion."};
+  return {level:"muy baja",color:"#7a9e7e",icon:"🍃",text:"Probabilidad MUY BAJA. Fase lutea avanzada — el cuerpo ya no es fertil hasta el proximo ciclo."};
+}
+
 function loadTips(day,phaseKey,phase,mensDays){
   const wellEl=document.getElementById("tip-wellbeing-text");
   const exEl=document.getElementById("tip-exercise-text");
+  const fertEl=document.getElementById("tip-fertility-text");
+  const sexEl=document.getElementById("tip-sex-text");
   if(!day||!phase){
-    wellEl.innerHTML=`<span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir consejos personalizados.</span>`;
-    exEl.innerHTML=`<span style="color:var(--muted);font-size:13px">Registra tu ciclo para ver recomendaciones de ejercicio.</span>`;
+    const noData=`<span style="color:var(--muted);font-size:13px">Registra tu ciclo para recibir información personalizada.</span>`;
+    wellEl.innerHTML=noData; exEl.innerHTML=noData; fertEl.innerHTML=noData; sexEl.innerHTML=noData;
     return;
   }
   wellEl.innerHTML=`<span style="font-size:13px;line-height:1.75;color:var(--text)">${getTip(TIPS_WELL,phaseKey,day,mensDays)}</span>`;
   exEl.innerHTML  =`<span style="font-size:13px;line-height:1.75;color:var(--text)">${getTip(TIPS_EX,  phaseKey,day,mensDays)}</span>`;
+  sexEl.innerHTML =`<span style="font-size:13px;line-height:1.75;color:var(--text)">${getTip(TIPS_SEX, phaseKey,day,mensDays)}</span>`;
+
+  // Fertility card
+  const f=getFertilityInfo(((day-1)%28)+1);
+  fertEl.innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="font-size:18px">${f.icon}</span>
+      <span style="font-size:13px;font-weight:700;color:${f.color};text-transform:uppercase;letter-spacing:1px">Fertilidad ${f.level}</span>
+    </div>
+    <span style="font-size:13px;line-height:1.75;color:var(--text)">${f.text}</span>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;font-style:italic;line-height:1.5">Información orientativa. No es método anticonceptivo confiable.</div>
+  `;
 }
 
 // ── CALENDAR ──
@@ -406,6 +457,14 @@ function renderCalendar(){
         el.style.color=p.hex;
         el.style.fontWeight="600";
         el.classList.add("has-phase");
+        el.style.position="relative";
+        // fertility marker dot for high-fertility days (9-16 = fertile window)
+        const normD=((cycD-1)%28)+1;
+        if(normD>=9 && normD<=16){
+          const dot=document.createElement("span");
+          dot.style.cssText=`position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:${normD>=13&&normD<=15?"#d4840a":"#c9895a"};`;
+          el.appendChild(dot);
+        }
         el.onclick=()=>showCalDetail(pk, p, cycD, ds);
       }
     }
@@ -435,8 +494,11 @@ function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalend
 function renderLog(){
   const d=document.getElementById("log-date").value||today();
   document.getElementById("log-date").value=d;
-  const log=state.logs[d]||{flow:"",mood:"",symptoms:[],notes:""};
-  document.querySelectorAll(".flow-btn").forEach(b=>b.classList.toggle("active",b.dataset.flow===log.flow));
+  const log=state.logs[d]||{flow:"",mood:"",symptoms:[],notes:"",sex:""};
+  document.querySelectorAll(".flow-btn").forEach(b=>{
+    if(b.dataset.flow) b.classList.toggle("active",b.dataset.flow===log.flow);
+    if(b.dataset.sex)  b.classList.toggle("active",b.dataset.sex===log.sex);
+  });
   document.querySelectorAll(".mood-btn").forEach(b=>b.classList.toggle("active",b.dataset.mood===log.mood));
   document.querySelectorAll(".tag").forEach(b=>b.classList.toggle("active",(log.symptoms||[]).includes(b.dataset.sym)));
   document.getElementById("notes-input").value=log.notes||"";
@@ -444,8 +506,12 @@ function renderLog(){
 document.getElementById("log-date").addEventListener("change",renderLog);
 document.querySelectorAll(".flow-btn").forEach(b=>b.addEventListener("click",()=>{
   const d=document.getElementById("log-date").value||today();
-  if(!state.logs[d])state.logs[d]={flow:"",mood:"",symptoms:[],notes:""};
-  state.logs[d].flow=state.logs[d].flow===b.dataset.flow?"":b.dataset.flow;
+  if(!state.logs[d])state.logs[d]={flow:"",mood:"",symptoms:[],notes:"",sex:""};
+  if(b.dataset.flow){
+    state.logs[d].flow=state.logs[d].flow===b.dataset.flow?"":b.dataset.flow;
+  } else if(b.dataset.sex){
+    state.logs[d].sex=state.logs[d].sex===b.dataset.sex?"":b.dataset.sex;
+  }
   save();renderLog();
 }));
 document.querySelectorAll(".mood-btn").forEach(b=>b.addEventListener("click",()=>{
