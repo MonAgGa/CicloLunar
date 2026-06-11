@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from url=(0061)file:///Users/monserrataguilar/Downloads/cycle-tracker_6.html -->
+<!-- saved from url=(0061)file:///Users/monserrataguilar/Downloads/cycle-tracker_9.html -->
 <html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -94,6 +94,7 @@
     <button class="active" onclick="showView(&#39;home&#39;)">Hoy</button>
     <button onclick="showView(&#39;cal&#39;)">Calendario</button>
     <button onclick="showView(&#39;log&#39;)">Diario</button>
+    <button onclick="showView(&#39;insights&#39;)">Insights</button>
     <button onclick="showView(&#39;history&#39;)">Historial</button>
   </nav>
 </header>
@@ -209,6 +210,12 @@
   <button class="btn-primary" onclick="saveLog()">Guardar registro</button>
 </main>
 
+<!-- INSIGHTS -->
+<main id="view-insights" class="hidden">
+  <div class="lbl">insights del ciclo</div>
+  <div id="insights-content"></div>
+</main>
+
 <!-- HISTORY -->
 <main id="view-history" class="hidden">
   <div class="lbl">historial de ciclos</div>
@@ -304,13 +311,14 @@ function lastCycle(){return[...state.cycles].sort((a,b)=>new Date(b)-new Date(a)
 function getMensDays(cycleDate){return state.periodDays[cycleDate]||4;}
 
 function showView(v){
-  ["home","cal","log","history"].forEach((n,i)=>{
+  ["home","cal","log","insights","history"].forEach((n,i)=>{
     document.getElementById("view-"+n).classList.toggle("hidden",n!==v);
     document.querySelectorAll(".nav button")[i].classList.toggle("active",n===v);
   });
   if(v==="home")renderHome();
   if(v==="cal")renderCalendar();
   if(v==="log")renderLog();
+  if(v==="insights")renderInsights();
   if(v==="history")renderHistory();
 }
 
@@ -534,6 +542,148 @@ function saveLog(){
   save();
   const btn=document.querySelector("#view-log .btn-primary");
   btn.textContent="✓ Guardado";setTimeout(()=>btn.textContent="Guardar registro",1500);
+}
+
+// ── INSIGHTS ──
+function renderInsights(){
+  const lc=lastCycle();
+  const container=document.getElementById("insights-content");
+  if(!lc){
+    container.innerHTML=`<div style="text-align:center;padding:36px 0;color:var(--muted);font-size:13px">Registra ciclos para ver tus insights personales</div>`;
+    return;
+  }
+
+  // Analyze logs by phase
+  const sexByPhase={menstrual:[],follicular:[],ovulation:[],luteal:[]};
+  const sexByType={"Ninguna":0,"Protegida":0,"Sin protección":0,"Solo":0};
+  const sexByDate=[];
+  const moodByPhase={menstrual:[],follicular:[],ovulation:[],luteal:[]};
+  const symByPhase={menstrual:{},follicular:{},ovulation:{},luteal:{}};
+  let riskDays=[]; // Sin protección durante ventana fértil
+  const mensDays=getMensDays(lc);
+
+  Object.entries(state.logs).forEach(([date,log])=>{
+    if(!log) return;
+    const cycD=Math.floor((new Date(date)-new Date(lc))/86400000)+1;
+    if(cycD<1) return;
+    const normD=((cycD-1)%28)+1;
+    const pk=getPhaseForCycleDay(normD,mensDays);
+    if(log.sex && log.sex!=="Ninguna"){
+      sexByPhase[pk].push(date);
+      sexByDate.push({date,type:log.sex,cycleDay:normD,phase:pk});
+      sexByType[log.sex]=(sexByType[log.sex]||0)+1;
+      // Risk assessment: sin protección + ventana fértil (días 9-16)
+      if(log.sex==="Sin protección" && normD>=9 && normD<=16){
+        riskDays.push({date,cycleDay:normD,fertility:getFertilityInfo(normD)});
+      }
+    }
+    if(log.mood) moodByPhase[pk].push(log.mood);
+    (log.symptoms||[]).forEach(s=>{
+      symByPhase[pk][s]=(symByPhase[pk][s]||0)+1;
+    });
+  });
+
+  const totalSex=sexByDate.length;
+  const totalProtected=sexByType["Protegida"]||0;
+  const totalUnprotected=sexByType["Sin protección"]||0;
+  const totalSolo=sexByType["Solo"]||0;
+
+  // Most common symptoms per phase
+  function topSym(phase){
+    const arr=Object.entries(symByPhase[phase]||{}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    return arr.length?arr.map(([s,c])=>`${s} (${c})`).join(" · "):"Sin registros";
+  }
+
+  // Phase with most sexual activity
+  const sexCountByPhase=Object.entries(sexByPhase).map(([k,v])=>[k,v.length]).sort((a,b)=>b[1]-a[1]);
+  const topPhase=sexCountByPhase[0];
+
+  const phaseLbl={menstrual:"Menstruación",follicular:"Folicular",ovulation:"Ovulación",luteal:"Lútea"};
+  const phaseColors={menstrual:"#c0392b",follicular:"#2e7d52",ovulation:"#d4840a",luteal:"#5b3fa0"};
+
+  let html=`
+    <!-- Resumen -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="lbl">♡ resumen de actividad sexual</div>
+      ${totalSex===0?`<div style="font-size:13px;color:var(--muted);line-height:1.7">Aún no has registrado actividad sexual en el Diario. Empieza a marcar tus días para ver estadísticas personalizadas aquí.</div>`:`
+        <div style="display:flex;justify-content:space-around;margin-bottom:14px">
+          <div style="text-align:center"><div style="font-size:28px;color:var(--accent);font-weight:300">${totalSex}</div><div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase">Total</div></div>
+          <div style="text-align:center"><div style="font-size:28px;color:#2e7d52;font-weight:300">${totalProtected}</div><div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase">Protegida</div></div>
+          <div style="text-align:center"><div style="font-size:28px;color:#c0392b;font-weight:300">${totalUnprotected}</div><div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase">Sin prot.</div></div>
+          <div style="text-align:center"><div style="font-size:28px;color:#9b7ab5;font-weight:300">${totalSolo}</div><div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase">Solo</div></div>
+        </div>
+      `}
+    </div>`;
+
+  // Riesgo de embarazo
+  if(riskDays.length>0){
+    const dayList=riskDays.map(r=>`<li style="margin-bottom:4px"><strong>${fmtDate(r.date)}</strong> · día ${r.cycleDay} · fertilidad ${r.fertility.level}</li>`).join("");
+    html+=`
+    <div class="card" style="margin-bottom:14px;border-color:#c0392b55;background:#fde8e6">
+      <div class="lbl" style="color:#c0392b">⚠ análisis de probabilidad de embarazo</div>
+      <div style="font-size:13px;line-height:1.7;margin-bottom:10px">Se detectaron <strong>${riskDays.length}</strong> episodio(s) de actividad sin protección durante tu ventana fértil:</div>
+      <ul style="font-size:12px;line-height:1.6;padding-left:20px;color:var(--text)">${dayList}</ul>
+      <div style="font-size:11px;color:var(--muted);margin-top:12px;font-style:italic;line-height:1.5">Si tu período se retrasa más de 5-7 días respecto a la predicción, considera hacer una prueba de embarazo. Esta es información orientativa, no un diagnóstico.</div>
+    </div>`;
+  } else if(totalUnprotected>0){
+    html+=`
+    <div class="card" style="margin-bottom:14px;background:#d6f0e0;border-color:#2e7d5255">
+      <div class="lbl" style="color:#2e7d52">✓ análisis de probabilidad</div>
+      <div style="font-size:13px;line-height:1.7">Tus episodios sin protección han caído <strong>fuera de la ventana fértil</strong>. Probabilidad de embarazo: baja. Recuerda que la ovulación puede variar ±2 días entre ciclos.</div>
+    </div>`;
+  }
+
+  // Actividad por fase
+  if(totalSex>0){
+    html+=`
+    <div class="card" style="margin-bottom:14px">
+      <div class="lbl">distribución por fase</div>
+      ${sexCountByPhase.map(([k,c])=>{
+        const pct=totalSex?Math.round(c/totalSex*100):0;
+        return `<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span style="color:${phaseColors[k]};font-weight:600">${phaseLbl[k]}</span>
+            <span style="color:var(--muted)">${c} (${pct}%)</span>
+          </div>
+          <div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;background:${phaseColors[k]};border-radius:3px;transition:width .3s"></div>
+          </div>
+        </div>`;
+      }).join("")}
+      ${topPhase&&topPhase[1]>0?`<div style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Tu fase con más actividad es <strong style="color:${phaseColors[topPhase[0]]}">${phaseLbl[topPhase[0]]}</strong> ${topPhase[0]==="ovulation"||topPhase[0]==="follicular"?"— coincide con tu pico hormonal natural, es lo esperable.":topPhase[0]==="luteal"?"— interesante, tu deseo se mantiene en la segunda mitad del ciclo.":"— curioso, algunas mujeres tienen mayor sensibilidad durante el período."}</div>`:""}
+    </div>`;
+  }
+
+  // Síntomas más frecuentes por fase
+  html+=`
+  <div class="card" style="margin-bottom:14px">
+    <div class="lbl">síntomas más frecuentes</div>
+    ${["menstrual","follicular","ovulation","luteal"].map(p=>`
+      <div style="margin-bottom:10px;font-size:12px">
+        <div style="color:${phaseColors[p]};font-weight:600;margin-bottom:3px">${phaseLbl[p]}</div>
+        <div style="color:var(--text);line-height:1.5">${topSym(p)}</div>
+      </div>
+    `).join("")}
+  </div>`;
+
+  // Predicción ovulación basada en datos
+  const cycles=[...state.cycles].sort((a,b)=>new Date(b)-new Date(a));
+  if(cycles.length>=2){
+    const lengths=[];
+    for(let i=0;i<cycles.length-1;i++) lengths.push(Math.round((new Date(cycles[i])-new Date(cycles[i+1]))/86400000));
+    const avg=Math.round(lengths.reduce((a,b)=>a+b,0)/lengths.length);
+    const ovulationDay=avg-14;
+    const nextOvulation=new Date(new Date(lc).getTime()+(ovulationDay-1)*86400000);
+    const daysToOvul=Math.ceil((nextOvulation-new Date())/86400000);
+    html+=`
+    <div class="card">
+      <div class="lbl">🌱 predicción personalizada</div>
+      <div style="font-size:13px;line-height:1.7">Tu ciclo promedio es de <strong>${avg} días</strong>, así que tu próxima ovulación aproximada es alrededor del <strong>${nextOvulation.toLocaleDateString("es-MX",{day:"2-digit",month:"short"})}</strong>${daysToOvul>0?` (en ${daysToOvul} días)`:daysToOvul===0?" (hoy)":""}.</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6">Ventana fértil estimada: del día ${ovulationDay-5} al día ${ovulationDay+1} del ciclo.</div>
+    </div>`;
+  }
+
+  container.innerHTML=html;
 }
 
 // ── HISTORY ──
